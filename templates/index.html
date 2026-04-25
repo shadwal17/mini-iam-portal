@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-IAM Portal</title>
+    <style>
+        /* Modern Corporate UI Styling */
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background-color: #f0f2f5; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        .container { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08); 
+            width: 100%; 
+            max-width: 380px; 
+            text-align: center;
+        }
+        h2 { color: #1c1e21; margin-bottom: 8px; font-weight: 600; }
+        p { color: #606770; font-size: 14px; margin-bottom: 24px; line-height: 1.4; }
+        
+        input { 
+            width: 100%; 
+            padding: 14px; 
+            margin: 10px 0; 
+            border: 1px solid #dddfe2; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-size: 16px;
+            transition: border 0.2s;
+        }
+        input:focus {
+            border-color: #1877f2;
+            outline: none;
+        }
+        
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            background-color: #1877f2; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 17px; 
+            font-weight: 600;
+            margin-top: 12px;
+        }
+        button:hover { background-color: #166fe5; }
+        
+        .flash { 
+            padding: 12px; 
+            background-color: #ffebe9; 
+            color: #ee2b0e; 
+            border: 1px solid #ffc1bd;
+            border-radius: 8px; 
+            margin-bottom: 20px; 
+            font-size: 13px; 
+            word-wrap: break-word;
+        }
+        .success {
+            background-color: #e7f3ff;
+            color: #1877f2;
+            border: 1px solid #d1e7ff;
+        }
+        
+        .link { display: block; margin-top: 24px; color: #1877f2; text-decoration: none; font-size: 14px; font-weight: 500; }
+        .link:hover { text-decoration: underline; }
+        
+        .status-card {
+            text-align: left; 
+            background: #f8f9fa; 
+            padding: 16px; 
+            border-radius: 10px; 
+            margin: 24px 0;
+            border: 1px solid #e9ecef;
+        }
+        .secret-box {
+            background: #fff9db;
+            border: 1px dashed #f59f00;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Flash Messages for Errors and Success Codes -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ 'success' if category == 'success' else '' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- REGISTER VIEW -->
+        {% if view == 'register' %}
+            <h2>Create Identity</h2>
+            <p>Provision a new user account in the corporate directory.</p>
+            <form method="POST" action="/register">
+                <input type="text" name="username" placeholder="Username" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <button type="submit">Provision User</button>
+            </form>
+            <a href="/login" class="link">Already have an identity? Login</a>
+
+        <!-- LOGIN VIEW -->
+        {% elif view == 'login' %}
+            <h2>Verification: Step 1</h2>
+            <p>Primary Authentication via Password.</p>
+            <form method="POST" action="/login">
+                <input type="text" name="username" placeholder="Username" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <button type="submit">Continue to MFA</button>
+            </form>
+            <a href="/register" class="link">Create new identity</a>
+
+        <!-- MFA VIEW -->
+        {% elif view == 'mfa' %}
+            <h2>Verification: Step 2</h2>
+            <p>Multi-Factor Authentication Challenge.</p>
+            <form method="POST" action="/mfa">
+                <input type="text" name="token" placeholder="6-digit code" maxlength="6" pattern="\d{6}" required autofocus>
+                <button type="submit">Verify Identity</button>
+            </form>
+            <p style="margin-top: 24px; font-size: 12px; color: #8a8d91;">Check your Authenticator App for the rotating code.</p>
+
+        <!-- DASHBOARD VIEW -->
+        {% elif view == 'dashboard' %}
+            <div style="font-size: 48px; margin-bottom: 12px;">🛡️</div>
+            <h2 style="color: #28a745;">Access Granted</h2>
+            <p>Successful Identity Verification.</p>
+            <div class="status-card">
+                <div style="margin-bottom: 8px;"><strong>Authenticated Subject:</strong> {{ current_user.username }}</div>
+                <div><strong>Privilege Level:</strong> {{ current_user.role }}</div>
+            </div>
+            <a href="/logout" style="color: #dc3545; text-decoration: none; font-weight: 600; font-size: 14px;">Terminate Session</a>
+        {% endif %}
+    </div>
+</body>
+</html>
